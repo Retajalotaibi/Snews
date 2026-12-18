@@ -48,7 +48,3 @@ MarketLens turns live financial and geopolitical news into plain-English context
 
 - Alpha Vantage free keys enforce roughly one request per second and a daily quota; preserve the server-side queue and cache when changing market data access.
 - If either upstream service fails, show the error state rather than inventing market data.
-
-## Pointers
-
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
