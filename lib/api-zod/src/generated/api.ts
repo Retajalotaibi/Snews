@@ -21,6 +21,12 @@ export const HealthCheckResponse = zod.object({
  * Returns live prices for gold, the S&P 500, oil, and a rules-based geopolitical risk level.
  * @summary Get live market overview
  */
+export const getMarketOverviewQueryLangDefault = `en`;
+
+export const GetMarketOverviewQueryParams = zod.object({
+  "lang": zod.enum(['en', 'ar']).default(getMarketOverviewQueryLangDefault).describe('Language for the generated explanation text. Headlines stay in their original language.')
+})
+
 export const getMarketOverviewResponseGeopoliticalRiskScoreMin = 0;
 export const getMarketOverviewResponseGeopoliticalRiskScoreMax = 100;
 
@@ -36,7 +42,8 @@ export const GetMarketOverviewResponse = zod.object({
   "formattedValue": zod.string(),
   "change": zod.number(),
   "changePercent": zod.number(),
-  "lastUpdated": zod.string(),
+  "lastUpdated": zod.string().describe('When the server fetched this quote.'),
+  "tradingDay": zod.string().describe('Market date (YYYY-MM-DD, New York) the price belongs to.'),
   "source": zod.string(),
   "status": zod.enum(['up', 'down', 'neutral'])
 })),
@@ -51,6 +58,12 @@ export const GetMarketOverviewResponse = zod.object({
  * Explains the current relative case for gold and US stocks using live market and news context.
  * @summary Compare gold and US stocks
  */
+export const getMarketComparisonQueryLangDefault = `en`;
+
+export const GetMarketComparisonQueryParams = zod.object({
+  "lang": zod.enum(['en', 'ar']).default(getMarketComparisonQueryLangDefault).describe('Language for the generated explanation text. Headlines stay in their original language.')
+})
+
 export const getMarketComparisonResponseGoldScoreMin = 0;
 export const getMarketComparisonResponseGoldScoreMax = 100;
 
@@ -78,10 +91,11 @@ export const GetMarketComparisonResponse = zod.object({
 export const getNewsQueryLimitDefault = 8;
 export const getNewsQueryLimitMax = 20;
 
-
+export const getNewsQueryLangDefault = `en`;
 
 export const GetNewsQueryParams = zod.object({
-  "limit": zod.coerce.number().int().min(1).max(getNewsQueryLimitMax).default(getNewsQueryLimitDefault)
+  "limit": zod.coerce.number().int().min(1).max(getNewsQueryLimitMax).default(getNewsQueryLimitDefault),
+  "lang": zod.enum(['en', 'ar']).default(getNewsQueryLangDefault).describe('Language for the generated explanation text. Headlines stay in their original language.')
 })
 
 export const getNewsResponseArticlesItemImpactsItemScoreMin = -100;
@@ -114,6 +128,50 @@ export const GetNewsResponse = zod.object({
 })),
   "updatedAt": zod.string(),
   "query": zod.string()
+})
+
+
+/**
+ * Recent posts from a fixed list of official accounts (central banks, OPEC, statistics agencies), with the same rules-based analysis when a rule applies. Returns enabled=false when no X credentials are configured.
+ * @summary Get recent posts from official accounts on X
+ */
+export const getXPostsQueryLangDefault = `en`;
+
+export const GetXPostsQueryParams = zod.object({
+  "lang": zod.enum(['en', 'ar']).default(getXPostsQueryLangDefault).describe('Language for the generated explanation text. Headlines stay in their original language.')
+})
+
+export const getXPostsResponsePostsItemImpactsItemScoreMin = -100;
+export const getXPostsResponsePostsItemImpactsItemScoreMax = 100;
+
+export const getXPostsResponsePostsItemImpactsItemConfidenceMin = 0;
+export const getXPostsResponsePostsItemImpactsItemConfidenceMax = 100;
+
+
+
+export const GetXPostsResponse = zod.object({
+  "enabled": zod.boolean().describe('False when the server has no X credentials; the page then hides the feed.'),
+  "updatedAt": zod.string().nullable(),
+  "accounts": zod.array(zod.string()),
+  "posts": zod.array(zod.object({
+  "id": zod.string(),
+  "text": zod.string(),
+  "url": zod.string(),
+  "authorName": zod.string(),
+  "authorUsername": zod.string(),
+  "createdAt": zod.string(),
+  "affectedAssets": zod.array(zod.string()),
+  "impacts": zod.array(zod.object({
+  "asset": zod.string(),
+  "direction": zod.enum(['strong-up', 'up', 'neutral', 'down', 'strong-down']),
+  "score": zod.number().int().min(getXPostsResponsePostsItemImpactsItemScoreMin).max(getXPostsResponsePostsItemImpactsItemScoreMax),
+  "confidence": zod.number().int().min(getXPostsResponsePostsItemImpactsItemConfidenceMin).max(getXPostsResponsePostsItemImpactsItemConfidenceMax),
+  "rationale": zod.string(),
+  "whatWouldChangeView": zod.string()
+})),
+  "explanation": zod.string().nullable().describe('Null when no market rule applies to the post.'),
+  "whatWouldChangeView": zod.string().nullable()
+}))
 })
 
 

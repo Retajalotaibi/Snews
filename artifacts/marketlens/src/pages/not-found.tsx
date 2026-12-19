@@ -1,23 +1,17 @@
-import { Card, CardContent } from '@/components/ui/card';
 import { AlertCircle } from 'lucide-react';
+import { Link } from 'wouter';
+import { useI18n } from '@/lib/i18n';
 
 export default function NotFound() {
+  const { t } = useI18n();
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-gray-50">
-      <Card className="w-full max-w-md mx-4">
-        <CardContent className="pt-6">
-          <div className="flex mb-4 gap-2">
-            <AlertCircle className="h-8 w-8 text-red-500" />
-            <h1 className="text-2xl font-bold text-gray-900">
-              404 Page Not Found
-            </h1>
-          </div>
-
-          <p className="mt-4 text-sm text-gray-600">
-            Did you forget to add the page to the router?
-          </p>
-        </CardContent>
-      </Card>
+    <div className="mx-auto max-w-md rounded-xl border bg-card p-8 text-center" data-testid="page-not-found">
+      <AlertCircle className="mx-auto text-accent" size={28} />
+      <h1 className="mt-3 font-editorial text-3xl font-semibold"><span dir="ltr">404</span> · {t('notFound.title')}</h1>
+      <p className="mt-3 text-sm text-muted-foreground">{t('notFound.body')}</p>
+      <Link href="/" className="mt-6 inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">
+        {t('notFound.back')}
+      </Link>
     </div>
   );
 }

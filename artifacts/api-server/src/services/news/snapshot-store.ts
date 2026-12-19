@@ -1,12 +1,9 @@
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
 import { MongoClient } from "mongodb";
-import type { NewsArticle } from "./marketlens.js";
-import { logger } from "./logger.js";
-
-export type NewsSnapshotValue = {
-  articles: NewsArticle[];
-  updatedAt: string;
-  query: string;
-};
+import type { NewsSnapshotValue } from "../../types.js";
+import { logger } from "../../lib/logger.js";
 
 type NewsSnapshotDocument = NewsSnapshotValue & {
   dateKey: string;
@@ -79,7 +76,48 @@ function maskUri(uri: string): string {
   return uri.replace(/\/\/[^:]+:[^@]+@/, "//***:***@");
 }
 
+// Local fallback: while MongoDB is unreachable, each day's snapshot is also kept
+// as a JSON file (git-ignored .cache/news locally; /tmp on Vercel, which is the
+// only writable folder there and lasts only as long as the instance).
+const LOCAL_DIR =
+  process.env.NEWS_CACHE_DIR ||
+  (process.env.VERCEL ? path.join(os.tmpdir(), "marketlens-news") : path.resolve(".cache", "news"));
+
+function localFile(dateKey: string) {
+  return path.join(LOCAL_DIR, `${dateKey}.json`);
+}
+
+async function readLocalSnapshot(dateKey: string): Promise<NewsSnapshotValue | null> {
+  try {
+    const value = JSON.parse(await readFile(localFile(dateKey), "utf8")) as NewsSnapshotValue;
+    logger.info({ dateKey, file: localFile(dateKey) }, "Loaded news snapshot from local file");
+    return value;
+  } catch {
+    return null; // no file for today yet
+  }
+}
+
+async function writeLocalSnapshot(dateKey: string, value: NewsSnapshotValue) {
+  try {
+    await mkdir(LOCAL_DIR, { recursive: true });
+    await writeFile(localFile(dateKey), JSON.stringify(value, null, 2));
+    logger.info({ dateKey, file: localFile(dateKey) }, "Saved news snapshot to local file");
+  } catch (err: any) {
+    logger.warn({ err: err?.message || err }, "Could not write local news snapshot");
+  }
+}
+
+/** Today's snapshot from MongoDB, or from the local file when MongoDB is unavailable. */
 export async function readNewsSnapshot(dateKey: string): Promise<NewsSnapshotValue | null> {
+  return (await readMongoSnapshot(dateKey)) ?? (await readLocalSnapshot(dateKey));
+}
+
+/** Saves to MongoDB, and always to the local file as a backup. */
+export async function writeNewsSnapshot(dateKey: string, value: NewsSnapshotValue): Promise<void> {
+  await Promise.all([writeMongoSnapshot(dateKey, value), writeLocalSnapshot(dateKey, value)]);
+}
+
+async function readMongoSnapshot(dateKey: string): Promise<NewsSnapshotValue | null> {
   try {
     const collection = await getCollection();
     const document = await collection.findOne({ dateKey });
@@ -97,10 +135,7 @@ export async function readNewsSnapshot(dateKey: string): Promise<NewsSnapshotVal
   }
 }
 
-export async function writeNewsSnapshot(
-  dateKey: string,
-  value: NewsSnapshotValue,
-): Promise<void> {
+async function writeMongoSnapshot(dateKey: string, value: NewsSnapshotValue): Promise<void> {
   try {
     const collection = await getCollection();
     await collection.replaceOne(

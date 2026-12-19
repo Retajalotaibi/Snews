@@ -7,8 +7,12 @@
  */
 
 export * from './errorResponse';
+export * from './getMarketComparisonParams';
+export * from './getMarketOverviewParams';
 export * from './getNewsParams';
+export * from './getXPostsParams';
 export * from './healthStatus';
+export * from './langParameter';
 export * from './marketAsset';
 export * from './marketAssetStatus';
 export * from './marketComparison';
@@ -20,3 +24,5 @@ export * from './newsArticle';
 export * from './newsImpact';
 export * from './newsImpactDirection';
 export * from './newsResponse';
+export * from './xFeed';
+export * from './xPost';

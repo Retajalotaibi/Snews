@@ -1,11 +1,13 @@
-import "dotenv/config";
+import { config as loadEnv } from "dotenv";
+// `pnpm dev` runs this from artifacts/api-server, so also read the repo-root .env.
+loadEnv({ path: [".env", "../../.env"], quiet: true });
 import crypto from "node:crypto";
 if (!globalThis.crypto) {
   (globalThis as any).crypto = crypto.webcrypto || crypto;
 }
 import app from "./app.js";
 import { logger } from "./lib/logger.js";
-import { checkDbConnection } from "./lib/news-snapshot.js";
+import { checkDbConnection } from "./services/news/snapshot-store.js";
 
 const rawPort = process.env["PORT"] || "5001";
 const port = Number(rawPort);

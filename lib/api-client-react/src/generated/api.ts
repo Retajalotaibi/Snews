@@ -17,11 +17,15 @@ import type {
 
 import type {
   ErrorResponse,
+  GetMarketComparisonParams,
+  GetMarketOverviewParams,
   GetNewsParams,
+  GetXPostsParams,
   HealthStatus,
   MarketComparison,
   MarketOverview,
-  NewsResponse
+  NewsResponse,
+  XFeed
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -129,21 +133,28 @@ export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, 
 
 
 
-export const getGetMarketOverviewUrl = () => {
+export const getGetMarketOverviewUrl = (params?: GetMarketOverviewParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/market/overview`
+  return stringifiedParams.length > 0 ? `/api/market/overview?${stringifiedParams}` : `/api/market/overview`
 }
 
 /**
  * Returns live prices for gold, the S&P 500, oil, and a rules-based geopolitical risk level.
  * @summary Get live market overview
  */
-export const getMarketOverview = async ( options?: Parameters<typeof customFetch>[1]): Promise<MarketOverview> => {
+export const getMarketOverview = async (params?: GetMarketOverviewParams, options?: Parameters<typeof customFetch>[1]): Promise<MarketOverview> => {
 
-  return customFetch<MarketOverview>(getGetMarketOverviewUrl(),
+  return customFetch<MarketOverview>(getGetMarketOverviewUrl(params),
   {
     ...options,
     method: 'GET'
@@ -156,23 +167,23 @@ export const getMarketOverview = async ( options?: Parameters<typeof customFetch
 
 
 
-export const getGetMarketOverviewQueryKey = () => {
+export const getGetMarketOverviewQueryKey = (params?: GetMarketOverviewParams,) => {
     return [
-    `/api/market/overview`
+    `/api/market/overview`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getGetMarketOverviewQueryOptions = <TData = Awaited<ReturnType<typeof getMarketOverview>>, TError = ErrorType<ErrorResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMarketOverview>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetMarketOverviewQueryOptions = <TData = Awaited<ReturnType<typeof getMarketOverview>>, TError = ErrorType<ErrorResponse>>(params?: GetMarketOverviewParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMarketOverview>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetMarketOverviewQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getGetMarketOverviewQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMarketOverview>>> = ({ signal }) => getMarketOverview({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMarketOverview>>> = ({ signal }) => getMarketOverview(params, { signal, ...requestOptions });
 
 
 
@@ -190,11 +201,11 @@ export type GetMarketOverviewQueryError = ErrorType<ErrorResponse>
  */
 
 export function useGetMarketOverview<TData = Awaited<ReturnType<typeof getMarketOverview>>, TError = ErrorType<ErrorResponse>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMarketOverview>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+ params?: GetMarketOverviewParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMarketOverview>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getGetMarketOverviewQueryOptions(options)
+  const queryOptions = getGetMarketOverviewQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -207,21 +218,28 @@ export function useGetMarketOverview<TData = Awaited<ReturnType<typeof getMarket
 
 
 
-export const getGetMarketComparisonUrl = () => {
+export const getGetMarketComparisonUrl = (params?: GetMarketComparisonParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/market/comparison`
+  return stringifiedParams.length > 0 ? `/api/market/comparison?${stringifiedParams}` : `/api/market/comparison`
 }
 
 /**
  * Explains the current relative case for gold and US stocks using live market and news context.
  * @summary Compare gold and US stocks
  */
-export const getMarketComparison = async ( options?: Parameters<typeof customFetch>[1]): Promise<MarketComparison> => {
+export const getMarketComparison = async (params?: GetMarketComparisonParams, options?: Parameters<typeof customFetch>[1]): Promise<MarketComparison> => {
 
-  return customFetch<MarketComparison>(getGetMarketComparisonUrl(),
+  return customFetch<MarketComparison>(getGetMarketComparisonUrl(params),
   {
     ...options,
     method: 'GET'
@@ -234,23 +252,23 @@ export const getMarketComparison = async ( options?: Parameters<typeof customFet
 
 
 
-export const getGetMarketComparisonQueryKey = () => {
+export const getGetMarketComparisonQueryKey = (params?: GetMarketComparisonParams,) => {
     return [
-    `/api/market/comparison`
+    `/api/market/comparison`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getGetMarketComparisonQueryOptions = <TData = Awaited<ReturnType<typeof getMarketComparison>>, TError = ErrorType<ErrorResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMarketComparison>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetMarketComparisonQueryOptions = <TData = Awaited<ReturnType<typeof getMarketComparison>>, TError = ErrorType<ErrorResponse>>(params?: GetMarketComparisonParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMarketComparison>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetMarketComparisonQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getGetMarketComparisonQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMarketComparison>>> = ({ signal }) => getMarketComparison({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMarketComparison>>> = ({ signal }) => getMarketComparison(params, { signal, ...requestOptions });
 
 
 
@@ -268,11 +286,11 @@ export type GetMarketComparisonQueryError = ErrorType<ErrorResponse>
  */
 
 export function useGetMarketComparison<TData = Awaited<ReturnType<typeof getMarketComparison>>, TError = ErrorType<ErrorResponse>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMarketComparison>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+ params?: GetMarketComparisonParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMarketComparison>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getGetMarketComparisonQueryOptions(options)
+  const queryOptions = getGetMarketComparisonQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -358,6 +376,91 @@ export function useGetNews<TData = Awaited<ReturnType<typeof getNews>>, TError =
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetNewsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetXPostsUrl = (params?: GetXPostsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/news/x?${stringifiedParams}` : `/api/news/x`
+}
+
+/**
+ * Recent posts from a fixed list of official accounts (central banks, OPEC, statistics agencies), with the same rules-based analysis when a rule applies. Returns enabled=false when no X credentials are configured.
+ * @summary Get recent posts from official accounts on X
+ */
+export const getXPosts = async (params?: GetXPostsParams, options?: Parameters<typeof customFetch>[1]): Promise<XFeed> => {
+
+  return customFetch<XFeed>(getGetXPostsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetXPostsQueryKey = (params?: GetXPostsParams,) => {
+    return [
+    `/api/news/x`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetXPostsQueryOptions = <TData = Awaited<ReturnType<typeof getXPosts>>, TError = ErrorType<ErrorResponse>>(params?: GetXPostsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getXPosts>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetXPostsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getXPosts>>> = ({ signal }) => getXPosts(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getXPosts>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetXPostsQueryResult = NonNullable<Awaited<ReturnType<typeof getXPosts>>>
+export type GetXPostsQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Get recent posts from official accounts on X
+ */
+
+export function useGetXPosts<TData = Awaited<ReturnType<typeof getXPosts>>, TError = ErrorType<ErrorResponse>>(
+ params?: GetXPostsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getXPosts>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetXPostsQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

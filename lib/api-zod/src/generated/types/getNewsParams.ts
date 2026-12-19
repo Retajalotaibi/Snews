@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { LangParameter } from './langParameter';
 
 export type GetNewsParams = {
 /**
@@ -12,4 +13,8 @@ export type GetNewsParams = {
  * @maximum 20
  */
 limit?: number;
+/**
+ * Language for the generated explanation text. Headlines stay in their original language.
+ */
+lang?: LangParameter;
 };

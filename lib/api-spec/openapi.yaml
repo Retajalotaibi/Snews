@@ -34,6 +34,8 @@ paths:
       tags: [market]
       summary: Get live market overview
       description: Returns live prices for gold, the S&P 500, oil, and a rules-based geopolitical risk level.
+      parameters:
+        - $ref: "#/components/parameters/Lang"
       responses:
         "200":
           description: Live market overview
@@ -53,6 +55,8 @@ paths:
       tags: [market]
       summary: Compare gold and US stocks
       description: Explains the current relative case for gold and US stocks using live market and news context.
+      parameters:
+        - $ref: "#/components/parameters/Lang"
       responses:
         "200":
           description: Gold versus stocks comparison
@@ -81,6 +85,7 @@ paths:
             minimum: 1
             maximum: 20
             default: 8
+        - $ref: "#/components/parameters/Lang"
       responses:
         "200":
           description: Current news
@@ -94,7 +99,38 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /news/x:
+    get:
+      operationId: getXPosts
+      tags: [news]
+      summary: Get recent posts from official accounts on X
+      description: Recent posts from a fixed list of official accounts (central banks, OPEC, statistics agencies), with the same rules-based analysis when a rule applies. Returns enabled=false when no X credentials are configured.
+      parameters:
+        - $ref: "#/components/parameters/Lang"
+      responses:
+        "200":
+          description: Recent posts from official accounts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/XFeed"
+        "502":
+          description: X is unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
+  parameters:
+    Lang:
+      name: lang
+      in: query
+      required: false
+      description: Language for the generated explanation text. Headlines stay in their original language.
+      schema:
+        type: string
+        enum: [en, ar]
+        default: en
   schemas:
     HealthStatus:
       type: object
@@ -129,6 +165,10 @@ components:
           type: number
         lastUpdated:
           type: string
+          description: When the server fetched this quote.
+        tradingDay:
+          type: string
+          description: Market date (YYYY-MM-DD, New York) the price belongs to.
         source:
           type: string
         status:
@@ -143,6 +183,7 @@ components:
         - change
         - changePercent
         - lastUpdated
+        - tradingDay
         - source
         - status
     MarketOverview:
@@ -254,6 +295,66 @@ components:
         - articles
         - updatedAt
         - query
+    XPost:
+      type: object
+      properties:
+        id:
+          type: string
+        text:
+          type: string
+        url:
+          type: string
+        authorName:
+          type: string
+        authorUsername:
+          type: string
+        createdAt:
+          type: string
+        affectedAssets:
+          type: array
+          items:
+            type: string
+        impacts:
+          type: array
+          items:
+            $ref: "#/components/schemas/NewsImpact"
+        explanation:
+          type: [string, "null"]
+          description: Null when no market rule applies to the post.
+        whatWouldChangeView:
+          type: [string, "null"]
+      required:
+        - id
+        - text
+        - url
+        - authorName
+        - authorUsername
+        - createdAt
+        - affectedAssets
+        - impacts
+        - explanation
+        - whatWouldChangeView
+    XFeed:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+          description: False when the server has no X credentials; the page then hides the feed.
+        updatedAt:
+          type: [string, "null"]
+        accounts:
+          type: array
+          items:
+            type: string
+        posts:
+          type: array
+          items:
+            $ref: "#/components/schemas/XPost"
+      required:
+        - enabled
+        - updatedAt
+        - accounts
+        - posts
     MarketComparison:
       type: object
       properties:

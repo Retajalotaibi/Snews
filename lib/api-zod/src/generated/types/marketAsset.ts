@@ -15,7 +15,10 @@ export interface MarketAsset {
   formattedValue: string;
   change: number;
   changePercent: number;
+  /** When the server fetched this quote. */
   lastUpdated: string;
+  /** Market date (YYYY-MM-DD, New York) the price belongs to. */
+  tradingDay: string;
   source: string;
   status: MarketAssetStatus;
 }

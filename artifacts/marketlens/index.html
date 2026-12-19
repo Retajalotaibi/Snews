@@ -12,6 +12,19 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="MarketLens" />
     <meta name="twitter:description" content="Live financial and geopolitical news explained in plain English for oil, gold, stocks, and inflation." />
+    <script>
+      // Apply the saved or browser language before first paint (mirrors detectLang in src/lib/i18n.tsx).
+      (function () {
+        var lang = 'en';
+        try { lang = localStorage.getItem('marketlens.lang') || ''; } catch (e) {}
+        if (lang !== 'ar' && lang !== 'en') {
+          var primary = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
+          lang = /^ar\b/i.test(primary) ? 'ar' : 'en';
+        }
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

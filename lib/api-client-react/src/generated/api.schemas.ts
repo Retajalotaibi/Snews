@@ -30,7 +30,10 @@ export interface MarketAsset {
   formattedValue: string;
   change: number;
   changePercent: number;
+  /** When the server fetched this quote. */
   lastUpdated: string;
+  /** Market date (YYYY-MM-DD, New York) the price belongs to. */
+  tradingDay: string;
   source: string;
   status: MarketAssetStatus;
 }
@@ -106,6 +109,33 @@ export interface NewsResponse {
   query: string;
 }
 
+export interface XPost {
+  id: string;
+  text: string;
+  url: string;
+  authorName: string;
+  authorUsername: string;
+  createdAt: string;
+  affectedAssets: string[];
+  impacts: NewsImpact[];
+  /**
+     * Null when no market rule applies to the post.
+     * @nullable
+     */
+  explanation: string | null;
+  /** @nullable */
+  whatWouldChangeView: string | null;
+}
+
+export interface XFeed {
+  /** False when the server has no X credentials; the page then hides the feed. */
+  enabled: boolean;
+  /** @nullable */
+  updatedAt: string | null;
+  accounts: string[];
+  posts: XPost[];
+}
+
 export type MarketComparisonFavored = typeof MarketComparisonFavored[keyof typeof MarketComparisonFavored];
 
 
@@ -144,11 +174,44 @@ export interface MarketComparison {
   explanation: string;
 }
 
+export type LangParameter = typeof LangParameter[keyof typeof LangParameter];
+
+
+export const LangParameter = {
+  en: 'en',
+  ar: 'ar',
+} as const;
+
+export type GetMarketOverviewParams = {
+/**
+ * Language for the generated explanation text. Headlines stay in their original language.
+ */
+lang?: LangParameter;
+};
+
+export type GetMarketComparisonParams = {
+/**
+ * Language for the generated explanation text. Headlines stay in their original language.
+ */
+lang?: LangParameter;
+};
+
 export type GetNewsParams = {
 /**
  * @minimum 1
  * @maximum 20
  */
 limit?: number;
+/**
+ * Language for the generated explanation text. Headlines stay in their original language.
+ */
+lang?: LangParameter;
+};
+
+export type GetXPostsParams = {
+/**
+ * Language for the generated explanation text. Headlines stay in their original language.
+ */
+lang?: LangParameter;
 };
 
